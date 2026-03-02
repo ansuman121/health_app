@@ -1,0 +1,175 @@
+{% load static %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+.directory-wrapper {
+  background: #f8fafc;
+  min-height: 100vh;
+  padding: 40px 0;
+}
+
+.directory-card {
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.06);
+  padding: 25px 30px;
+}
+
+.directory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.directory-header h3 {
+  font-weight: 600;
+}
+
+.search-input {
+  width: 260px;
+  border-radius: 999px;
+  padding-left: 16px;
+}
+
+.employee-table thead {
+  background: #f1f5f9;
+}
+
+.employee-table th {
+  font-weight: 600;
+  color: #374151;
+}
+
+.employee-table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.employee-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.employee-name {
+  font-weight: 500;
+}
+
+.badge-age {
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.action-btn {
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.brand-accent {
+  color: #60a5fa; /* soft blue */
+}
+
+.brand-tagline {
+  font-size: 0.75rem;
+  color: #93c5fd;
+  letter-spacing: 0.3px;
+}
+.footer {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+</style>
+<nav class="navbar navbar-dark px-4" style="background-color:#1f2937;">
+  <div class="d-flex align-items-center">
+
+    <!-- Logo -->
+    <img src="{% static 'logo.png' %}"
+         alt="FitCheck Swasthya"
+         style="height:50px; width:auto;">
+
+    <!-- Brand Text -->
+    <div class="ms-2 lh-sm">
+      <div class="brand-title">
+        FitCheck <span class="brand-accent">Swasthya</span>
+      </div>
+      <div class="brand-tagline">
+        Integrating Health Intelligence at work
+      </div>
+    </div>
+
+  </div>
+
+  
+</nav>
+
+<div class="directory-wrapper">
+  <div class="container">
+    <div class="directory-card">
+
+      <div class="directory-header">
+        <h3>Employee Directory</h3>
+        <input type="text" id="searchInput" class="form-control search-input" placeholder="Search by name or ID...">
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle employee-table mb-0">
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Department</th>
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTable">
+  {% for id, emp_id, name, age, department in employees %}
+  <tr>
+    <td class="text-muted">{{ emp_id }}</td>
+
+    <td class="employee-name">{{ name }}</td>
+
+    <td>
+      {% if age < 35 %}
+        <span class="badge bg-success-subtle text-success badge-age">{{ age }}</span>
+      {% elif age < 50 %}
+        <span class="badge bg-warning-subtle text-warning badge-age">{{ age }}</span>
+      {% else %}
+        <span class="badge bg-danger-subtle text-danger badge-age">{{ age }}</span>
+      {% endif %}
+    </td>
+
+    <td>{{ department }}</td>
+
+    <td class="text-center">
+      <a href="{% url 'employee_detail' id %}" class="btn btn-sm btn-outline-primary action-btn">
+        View
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+</tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+<footer class="text-center text-muted mt-5 mb-3">
+  © 2026 Employee Health Monitoring System · Secure · Confidential
+</footer>
+
+<script>
+document.getElementById("searchInput").addEventListener("keyup", function () {
+  const value = this.value.toLowerCase();
+  document.querySelectorAll("#employeeTable tr").forEach(row => {
+    row.style.display = row.innerText.toLowerCase().includes(value) ? "" : "none";
+  });
+});
+</script>

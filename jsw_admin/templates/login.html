@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login — FitCheck Swasthya</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+/* ===== BASE ===== */
+/* ===== BASE ===== */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: url("{% static 'login_cover.png' %}") no-repeat center center;
+  background-size: cover;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont;
+  color: #0f172a;
+}
+
+/* ===== LEFT COLUMN STRIP ===== */
+.left-panel {
+  min-height: 100vh;
+  width: 38%;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 90px 80px;
+}
+.product-heading {
+  margin-bottom: 42px;
+}
+.product-heading::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  background: linear-gradient(90deg, #2563eb, #1d4ed8);
+  border-radius: 4px;
+  margin-top: 18px;
+}
+
+.product-eyebrow {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2563eb;
+  margin-bottom: 10px;
+}
+
+/* ===== CONTENT ===== */
+.login-content {
+  max-width: 600px;
+  padding: 50px 80px;
+  position: absolute;
+  top: 350px;   /* ← pushes login BELOW logo & tagline */
+  left: 6%;    /* ← aligns naturally with image */
+}
+
+/* ===== HEADINGS ===== */
+.login-title {
+   font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+
+.login-subtitle {
+  ont-size: 1.05rem;
+  color: #475569;
+  max-width: 460px;
+}
+
+/* ===== FORM ===== */
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 14px 16px;
+  font-size: 1rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+}
+
+/* ===== BUTTON ===== */
+.btn-login {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  font-size: 1.05rem;
+}
+
+.btn-login:hover {
+  background: #1d4ed8;
+}
+
+/* ===== PASSWORD ICON ===== */
+.toggle-eye {
+  cursor: pointer;
+  color: #64748b;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+  .left-panel {
+    width: 100%;
+    padding: 60px 40px;
+  }
+}
+@media (max-width: 992px) {
+  .login-content {
+    padding: 50px 40px;
+    max-width: 90%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-content">
+
+  
+
+  <!-- LOGIN TEXT -->
+  <div class="product-heading">
+  <span class="product-eyebrow">FitCheck Swasthya</span>
+  <h1 class="login-title">Welcome back</h1>
+  <p class="login-subtitle">
+    Secure access to employee health intelligence & clinical insights
+  </p>
+</div>
+
+  {% if error %}
+    <div class="alert alert-danger py-2">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  <!-- FORM -->
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <select name="role" class="form-select" required>
+        <option value="admin">Admin</option>
+        <option value="doctor">Doctor</option>
+        <option value="employee">Employee</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <input type="text"
+             name="login_user"
+             class="form-control"
+             placeholder="Username / Emp ID"
+             required>
+    </div>
+
+    <div class="mb-3 position-relative">
+      <input type="password"
+             name="login_pass"
+             class="form-control"
+             id="password"
+             placeholder="Password"
+             required>
+      <i class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3 toggle-eye"
+         id="togglePassword"></i>
+    </div>
+
+    <button type="submit" class="btn btn-login w-100">
+      Login
+    </button>
+
+    <div class="mt-3">
+      <small class="text-muted">Doctor / Admin?</small>
+      <a href="{% url 'register' %}"> Register</a>
+    </div>
+  </form>
+
+</div>
+
+<script>
+const passwordInput = document.getElementById("password");
+const toggle = document.getElementById("togglePassword");
+
+toggle.addEventListener("click", () => {
+  passwordInput.type =
+    passwordInput.type === "password" ? "text" : "password";
+  toggle.classList.toggle("bi-eye");
+  toggle.classList.toggle("bi-eye-slash");
+});
+</script>
+
+</body>
+</html>

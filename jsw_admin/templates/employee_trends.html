@@ -1,0 +1,293 @@
+{% load static %}
+{% load static health_filters %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Health Trends</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .trend-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+    .trend-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #1f2937;
+    }
+    .brand-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.brand-accent {
+  color: #60a5fa; /* soft blue */
+}
+
+.brand-tagline {
+  font-size: 0.75rem;
+  color: #93c5fd;
+  letter-spacing: 0.3px;
+}
+.footer {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+  </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark px-4" style="background-color:#1f2937;">
+  <div class="d-flex align-items-center">
+
+    <!-- Logo -->
+    <img src="{% static 'logo.png' %}"
+         alt="FitCheck Swasthya"
+         style="height:50px; width:auto;">
+
+    <!-- Brand Text -->
+    <div class="ms-2 lh-sm">
+      <div class="brand-title">
+        FitCheck <span class="brand-accent">Swasthya</span>
+      </div>
+      <div class="brand-tagline">
+        Integrating Health Intelligence at work
+      </div>
+    </div>
+
+  </div>
+
+  
+</nav>
+
+<div class="container mt-4">
+  <h3 class="mb-4">📊 Health Trends — {{ latest.name }} ({{ latest.emp_id }})</h3>
+
+  <div class="trend-card">
+    <div class="trend-title">BMI Trend</div>
+    <canvas id="bmiChart"></canvas>
+  </div>
+
+  <div class="trend-card">
+    <div class="trend-title">Vitals Trend (Pulse & RR)</div>
+    <canvas id="vitalsChart"></canvas>
+  </div>
+
+  <div class="trend-card">
+    <div class="trend-title">Blood Sugar (RBS)</div>
+    <canvas id="rbsChart"></canvas>
+  </div>
+
+  <div class="trend-card">
+    <div class="trend-title">Hemoglobin (HB)</div>
+    <canvas id="hbChart"></canvas>
+  </div>
+
+  <div class="trend-card">
+    <div class="trend-title">Biochemistry</div>
+    <canvas id="bioChart"></canvas>
+  </div>
+  <!-- Creatinine -->
+<div class="trend-card">
+  <div class="trend-title">Serum Creatinine Trend</div>
+  <canvas id="creatinineChart"></canvas>
+</div>
+
+  <div class="trend-card">
+    <div class="trend-title">Vision Profile (Latest)</div>
+    <canvas id="visionChart"></canvas>
+  </div>
+
+   <div class="trend-card">
+  <div class="trend-title">Audiometry (Pure Tone Audiogram)</div>
+  <canvas id="audiogramChart" height="280"></canvas>
+</div>
+</div>
+<footer class="text-center text-muted mt-5 mb-3">
+  © 2026 Employee Health Monitoring System · Secure · Confidential
+</footer>
+
+
+<script>
+const years = [{% for r in records %}"{{ r.year }}",{% endfor %}];
+const bmi = [{% for r in records %}{{ r.bmi|default:"null" }},{% endfor %}];
+const pulse = [{% for r in records %}{{ r.pulse|default:"null" }},{% endfor %}];
+const rr = [{% for r in records %}{{ r.rr|default:"null" }},{% endfor %}];
+const rbs = [{% for r in records %}{{ r.rbs|default:"null" }},{% endfor %}];
+const hb = [{% for r in records %}{{ r.hb|default:"null" }},{% endfor %}];
+const chol = [{% for r in records %}{{ r.total_cholesterol|default:"null" }},{% endfor %}];
+const urea = [{% for r in records %}{{ r.serum_urea|default:"null" }},{% endfor %}];
+const creat = [{% for r in records %}{{ r.serum_creatinine|default:"null" }},{% endfor %}];
+
+const latest = {
+  distant_vision_left: {{ latest.distant_vision_left|vision_to_num }},
+  distant_vision_right: {{ latest.distant_vision_righ|vision_to_num }},
+  near_vision_left: {{ latest.near_vision_left|vision_to_num }},
+  near_vision_right: {{ latest.near_vision_right|vision_to_num }},
+  aud_left_500: {{ latest.aud_left_500|vision_to_num }},
+  aud_left_1000: {{ latest.aud_left_1000|vision_to_num }},
+  aud_left_2000: {{ latest.aud_left_2000|vision_to_num }},
+  aud_left_4000: {{ latest.aud_left_4000|vision_to_num }},
+  aud_left_8000: {{ latest.aud_left_8000|vision_to_num }},
+  aud_right_500: {{ latest.aud_right_500|vision_to_num }},
+  aud_right_1000: {{ latest.aud_right_1000|vision_to_num }},
+  aud_right_2000: {{ latest.aud_right_2000|vision_to_num }},
+  aud_right_4000: {{ latest.aud_right_4000|vision_to_num }},
+  aud_right_8000: {{ latest.aud_right_8000|vision_to_num }},
+};
+</script>
+
+<script>
+new Chart(document.getElementById('bmiChart'), {
+  type: 'line',
+  data: { labels: years, datasets: [{ label: 'BMI', data: bmi }] }
+});
+
+new Chart(document.getElementById('vitalsChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      { label: 'Pulse', data: pulse },
+      { label: 'RR', data: rr }
+    ]
+  }
+});
+
+new Chart(document.getElementById('rbsChart'), {
+  type: 'line',
+  data: { labels: years, datasets: [{ label: 'RBS', data: rbs }] }
+});
+
+new Chart(document.getElementById('hbChart'), {
+  type: 'bar',
+  data: { labels: years, datasets: [{ label: 'HB', data: hb }] }
+});
+
+new Chart(document.getElementById('bioChart'), {
+  type: 'bar',
+  data: {
+    labels: years,
+    datasets: [
+      { label: 'Cholesterol', data: chol },
+      { label: 'Urea', data: urea }
+    ]
+  }
+});
+new Chart(creatinineChart, {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [{
+      label: 'Creatinine',
+      data: creat,
+      borderColor: '#ef4444',
+      tension: 0.3,
+      fill: true
+    }]
+  },
+  options: {
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: 'mg/dL' }
+      }
+    }
+  }
+});
+
+new Chart(document.getElementById('visionChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Distant Left','Distant Right','Near Left','Near Right'],
+    datasets: [{
+      label: 'Vision',
+      data: [
+        {{ latest.distant_vision_left|vision_to_num }},
+        {{ latest.distant_vision_right|vision_to_num }},
+        {{ latest.near_vision_left|vision_to_num }},
+        {{ latest.near_vision_right|vision_to_num }}
+      ]
+    }]
+  }
+});
+
+new Chart(document.getElementById('audiogramChart'), {
+  type: 'line',
+  data: {
+    labels: ['500', '1000', '2000', '4000', '8000'],
+    datasets: [
+      {
+        label: 'Right Ear (⭕)',
+        data: [
+          {{ latest.aud_right_500|default:"null" }},
+          {{ latest.aud_right_1000|default:"null" }},
+          {{ latest.aud_right_2000|default:"null" }},
+          {{ latest.aud_right_4000|default:"null" }},
+          {{ latest.aud_right_8000|default:"null" }}
+        ],
+        borderColor: '#2563eb',
+        backgroundColor: '#2563eb',
+        tension: 0.2,
+        pointRadius: 5
+      },
+      {
+        label: 'Left Ear (❌)',
+        data: [
+          {{ latest.aud_left_500|default:"null" }},
+          {{ latest.aud_left_1000|default:"null" }},
+          {{ latest.aud_left_2000|default:"null" }},
+          {{ latest.aud_left_4000|default:"null" }},
+          {{ latest.aud_left_8000|default:"null" }}
+        ],
+        borderColor: '#dc2626',
+        backgroundColor: '#dc2626',
+        tension: 0.2,
+        pointRadius: 5
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: {
+        callbacks: {
+          label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} dB`
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: {
+          display: true,
+          text: 'Frequency (Hz)'
+        }
+      },
+      y: {
+        reverse: true,   // 🔥 THIS makes it doctor-style
+        min: 0,
+        max: 120,
+        ticks: {
+          stepSize: 10
+        },
+        title: {
+          display: true,
+          text: 'Hearing Level (dB HL)'
+        }
+      }
+    }
+  }
+});
+
+</script>
+
+</body>
+</html>

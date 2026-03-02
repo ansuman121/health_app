@@ -1,0 +1,421 @@
+{% load static %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+.form-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+  padding: 30px;
+}
+.form-section {
+  margin-top: 30px;
+}
+.form-section-title {
+  font-weight: 600;
+  font-size: 1.05rem;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 6px;
+  margin-bottom: 15px;
+  color: #1f2937;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+.form-label {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+.form-value {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-weight: 500;
+}
+.form-value.long {
+  min-height: 70px;
+}
+.name-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  color: white;
+  font-size: 1.4rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+body.modal-open .page-content {
+  filter: blur(5px);
+  pointer-events: none;
+  user-select: none;
+}
+/* Modal backdrop darken */
+.modal-backdrop.show {
+  opacity: 0.6;
+}
+
+/* Modal animation */
+.modal.fade .modal-dialog {
+  transform: translateY(30px) scale(0.95);
+  transition: all 0.3s ease-out;
+}
+.modal.show .modal-dialog {
+  transform: translateY(0) scale(1);
+}
+
+/* Modal card style */
+.modal-content {
+  border-radius: 18px;
+  border: none;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+
+/* Header */
+.modal-header {
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  color: white;
+  border-bottom: none;
+  padding: 18px 22px;
+}
+.modal-title {
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.modal-header .btn-close {
+  filter: invert(1);
+}
+
+/* Body */
+.modal-body {
+  padding: 24px;
+  background: #f9fafb;
+}
+
+/* Inputs */
+.modal-body .form-control {
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+.modal-body .form-control:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+}
+
+/* Labels */
+.modal-body label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+/* Footer */
+.modal-footer {
+  border-top: none;
+  padding: 16px 22px;
+  background: #f1f5f9;
+}
+
+/* Buttons */
+.modal-footer .btn-primary {
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-weight: 500;
+}
+.modal-footer .btn-secondary {
+  border-radius: 999px;
+  padding: 8px 22px;
+}
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.brand-accent {
+  color: #60a5fa; /* soft blue */
+}
+
+.brand-tagline {
+  font-size: 0.75rem;
+  color: #93c5fd;
+  letter-spacing: 0.3px;
+}
+.footer {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+
+</style>
+<nav class="navbar navbar-dark px-4" style="background-color:#1f2937;">
+  <div class="d-flex align-items-center">
+
+    <!-- Logo -->
+    <img src="{% static 'logo.png' %}"
+         alt="FitCheck Swasthya"
+         style="height:50px; width:auto;">
+
+    <!-- Brand Text -->
+    <div class="ms-2 lh-sm">
+      <div class="brand-title">
+        FitCheck <span class="brand-accent">Swasthya</span>
+      </div>
+      <div class="brand-tagline">
+        Integrating Health Intelligence at work
+      </div>
+    </div>
+
+  </div>
+
+  
+</nav>
+<div class="page-content">
+<div class="container mt-4">
+  <div class="form-card">
+
+    <div class="name-header mb-4 align-items-start">
+
+  <div class="avatar-circle">
+    {{ employee.name|first }}
+  </div>
+
+  <div class="flex-grow-0">
+    <h3 class="mb-1">
+      {{ employee.name }} — Health Record ({{ employee.year }})
+    </h3>
+
+    <div class="d-flex flex-wrap gap-2 mt-1">
+      <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1">
+        Employee of JSW
+      </span>
+
+      <span class="badge rounded-pill bg-info-subtle text-info px-3 py-1">
+        Dept: {{ employee.department }}
+      </span>
+
+      <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-1">
+        ID: {{ employee.emp_id }}
+      </span>
+    </div>
+  </div>
+
+</div>
+    
+    <form method="get" class="mb-3 d-flex justify-content-end">
+  <select name="year" class="form-select w-auto" onchange="this.form.submit()">
+    <h3>select year of data</h3> <option value="">Select Year</option>
+    {% for y in years %}
+      <option value="{{ y }}" {% if y|stringformat:"s" == selected_year %}selected{% endif %}>
+        {{ y }}
+      </option>
+    {% endfor %}
+  </select>
+</form>
+
+    <!-- Basic -->
+    <div class="form-section">
+      <div class="form-section-title">Basic Details</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Emp ID</div><div class="form-value">{{ employee.emp_id }}</div></div>
+        <div class="form-field"><div class="form-label">Name</div><div class="form-value">{{ employee.name }}</div></div>
+        <div class="form-field"><div class="form-label">Age</div><div class="form-value">{{ employee.age }}</div></div>
+        <div class="form-field"><div class="form-label">Sex</div><div class="form-value">{{ employee.sex }}</div></div>
+        <div class="form-field"><div class="form-label">Department</div><div class="form-value">{{ employee.department }}</div></div>
+        <div class="form-field"><div class="form-label">Year</div><div class="form-value">{{ employee.year }}</div></div>
+        <div class="form-field"><div class="form-label">Uploaded At</div><div class="form-value">{{ employee.uploaded_at }}</div></div>
+      </div>
+    </div>
+
+    <!-- Anthropometry -->
+    <div class="form-section">
+      <div class="form-section-title">Anthropometry</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Height (cm)</div><div class="form-value">{{ employee.height_cms }}</div></div>
+        <div class="form-field"><div class="form-label">Height (m)</div><div class="form-value">{{ employee.height_mts }}</div></div>
+        <div class="form-field"><div class="form-label">Weight (kg)</div><div class="form-value">{{ employee.weight_kgs }}</div></div>
+        <div class="form-field"><div class="form-label">BMI</div><div class="form-value">{{ employee.bmi }}</div></div>
+      </div>
+    </div>
+
+    <!-- Vitals -->
+    <div class="form-section">
+      <div class="form-section-title">Vitals</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Pulse</div><div class="form-value">{{ employee.pulse }}</div></div>
+        <div class="form-field"><div class="form-label">BP</div><div class="form-value">{{ employee.bp }}</div></div>
+        <div class="form-field"><div class="form-label">RR</div><div class="form-value">{{ employee.rr }}</div></div>
+        <div class="form-field"><div class="form-label">Inspiration</div><div class="form-value">{{ employee.inspiration }}</div></div>
+        <div class="form-field"><div class="form-label">Expiration</div><div class="form-value">{{ employee.expiration }}</div></div>
+        <div class="form-field"><div class="form-label">ECG</div><div class="form-value">{{ employee.ecg }}</div></div>
+      </div>
+    </div>
+
+    <!-- Hematology -->
+    <div class="form-section">
+      <div class="form-section-title">Hematology</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">HB</div><div class="form-value">{{ employee.hb }}</div></div>
+        <div class="form-field"><div class="form-label">TWBC</div><div class="form-value">{{ employee.twbc }}</div></div>
+        <div class="form-field"><div class="form-label">TPC</div><div class="form-value">{{ employee.tpc }}</div></div>
+      </div>
+    </div>
+
+    <!-- Blood & Sugar -->
+    <div class="form-section">
+      <div class="form-section-title">Blood & Sugar</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Blood Group</div><div class="form-value">{{ employee.blood_group }}</div></div>
+        <div class="form-field"><div class="form-label">RBS</div><div class="form-value">{{ employee.rbs }}</div></div>
+      </div>
+    </div>
+
+    <!-- Biochemistry -->
+    <div class="form-section">
+      <div class="form-section-title">Biochemistry</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Total Cholesterol</div><div class="form-value">{{ employee.total_cholesterol }}</div></div>
+        <div class="form-field"><div class="form-label">Serum Urea</div><div class="form-value">{{ employee.serum_urea }}</div></div>
+        <div class="form-field"><div class="form-label">Creatinine</div><div class="form-value">{{ employee.serum_creatinine }}</div></div>
+      </div>
+    </div>
+
+    <!-- Urine -->
+    <div class="form-section">
+      <div class="form-section-title">Urine Examination</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Protein</div><div class="form-value">{{ employee.urine_protein }}</div></div>
+        <div class="form-field"><div class="form-label">Sugar</div><div class="form-value">{{ employee.urine_sugar }}</div></div>
+      </div>
+    </div>
+
+    <!-- Radiology -->
+    <div class="form-section">
+      <div class="form-section-title">Radiology</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Chest X-Ray</div><div class="form-value long">{{ employee.chest_xray }}</div></div>
+        <div class="form-field"><div class="form-label">Spirometry</div><div class="form-value long">{{ employee.spirometry }}</div></div>
+        <div class="form-field"><div class="form-label">Cast / Pus / RBC</div><div class="form-value long">{{ employee.cast_pus_rbc_if_any }}</div></div>
+      </div>
+    </div>
+
+    <!-- Vision -->
+    <div class="form-section">
+      <div class="form-section-title">Vision Test</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Distant Left</div><div class="form-value">{{ employee.distant_vision_left }}</div></div>
+        <div class="form-field"><div class="form-label">Distant Right</div><div class="form-value">{{ employee.distant_vision_right }}</div></div>
+        <div class="form-field"><div class="form-label">Distant Both</div><div class="form-value">{{ employee.distant_vision_both }}</div></div>
+        <div class="form-field"><div class="form-label">Near Left</div><div class="form-value">{{ employee.near_vision_left }}</div></div>
+        <div class="form-field"><div class="form-label">Near Right</div><div class="form-value">{{ employee.near_vision_right }}</div></div>
+        <div class="form-field"><div class="form-label">Near Both</div><div class="form-value">{{ employee.near_vision_both }}</div></div>
+      </div>
+    </div>
+
+    <!-- Audiometry -->
+    <div class="form-section">
+      <div class="form-section-title">Audiometry</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Left 500</div><div class="form-value">{{ employee.aud_left_500 }}</div></div>
+        <div class="form-field"><div class="form-label">Left 1000</div><div class="form-value">{{ employee.aud_left_1000 }}</div></div>
+        <div class="form-field"><div class="form-label">Left 2000</div><div class="form-value">{{ employee.aud_left_2000 }}</div></div>
+        <div class="form-field"><div class="form-label">Left 4000</div><div class="form-value">{{ employee.aud_left_4000 }}</div></div>
+        <div class="form-field"><div class="form-label">Left 8000</div><div class="form-value">{{ employee.aud_left_8000 }}</div></div>
+
+        <div class="form-field"><div class="form-label">Right 500</div><div class="form-value">{{ employee.aud_right_500 }}</div></div>
+        <div class="form-field"><div class="form-label">Right 1000</div><div class="form-value">{{ employee.aud_right_1000 }}</div></div>
+        <div class="form-field"><div class="form-label">Right 2000</div><div class="form-value">{{ employee.aud_right_2000 }}</div></div>
+        <div class="form-field"><div class="form-label">Right 4000</div><div class="form-value">{{ employee.aud_right_4000 }}</div></div>
+        <div class="form-field"><div class="form-label">Right 8000</div><div class="form-value">{{ employee.aud_right_8000 }}</div></div>
+      </div>
+    </div>
+
+    <!-- Clinical -->
+    <div class="form-section">
+      <div class="form-section-title">Clinical Remarks</div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Diagnosis</div><div class="form-value long">{{ employee.diagnosis }}</div></div>
+        <div class="form-field"><div class="form-label">Advice</div><div class="form-value long">{{ employee.advice }}</div></div>
+        <div class="form-field"><div class="form-label">Fitness Status</div><div class="form-value long">{{ employee.fitness_status }}</div></div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <a href="{% url 'employee_trends' employee.emp_id %}" class="btn btn-success px-4">
+    View Trends
+  </a>
+  <button class="btn btn-warning px-4" data-bs-toggle="modal" data-bs-target="#clinicalModal">
+    Edit Clinical Remarks
+  </button>
+
+  
+
+</div>
+
+  </div>
+
+</div>
+</div>
+
+  <div class="modal fade" id="clinicalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Clinical Remarks</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3 form-group">
+            <label class="form-label">Diagnosis</label>
+            {{ form.diagnosis }}
+          </div>
+          <div class="mb-3 form-group">
+            <label class="form-label">Advice</label>
+            {{ form.advice }}
+          </div>
+          <div class="mb-3 form-group">
+            <label class="form-label">Fitness Status</label>
+            {{ form.fitness_status }}
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+<footer class="text-center text-muted mt-5 mb-3">
+  © 2026 Employee Health Monitoring System · Secure · Confidential
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
